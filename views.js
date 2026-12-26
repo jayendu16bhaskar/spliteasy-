@@ -185,10 +185,7 @@ function vInsights() {
   else if (f.p === 'year') from = t.getFullYear() + '-01-01';
   if (from) list = list.filter(e => e.date >= from);
   if (/^\d{4}-\d{2}$/.test(f.p)) list = list.filter(e => e.date.startsWith(f.p));
-  // month choices: the last 12 months, plus any older month that has expenses
-  const months12 = Array.from({ length: 12 }, (_, i) => { const d = new Date(t.getFullYear(), t.getMonth() - i, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); });
-  const monthOpts = [...new Set(months12.concat(exps().filter(e => !e.pay).map(e => e.date.slice(0, 7))))].sort().reverse()
-    .map(k => [k, new Date(k + '-01T00:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })]);
+  const picked = /^\d{4}-\d{2}$/.test(f.p);
   const mine = f.m === 'mine', cat = {}, mon = {}, paid = {};
   let total = 0, share = 0;
   list.forEach(e => {
@@ -200,7 +197,7 @@ function vInsights() {
   const months = Object.keys(mon).sort().slice(-12), mx = Math.max(1, ...months.map(k => mon[k]));
   const sel = (k, opts) => `<select data-f="ins" data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${f[k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   return `<header class="hd"><h1>Insights</h1></header>
-  <div class="filters">${sel('g', [['all', 'All groups'], ['none', 'Non-group']].concat(groups().map(g => [g.id, g.emoji + ' ' + g.name])))}${sel('p', [['all', 'All time'], ['month', 'This month'], ['3m', 'Last 3 months'], ['year', 'This year']].concat(monthOpts))}${sel('m', [['total', 'Total spend'], ['mine', 'My share']])}</div>
+  <div class="filters">${sel('g', [['all', 'All groups'], ['none', 'Non-group']].concat(groups().map(g => [g.id, g.emoji + ' ' + g.name])))}${sel('p', [['all', 'All time'], ['month', 'This month'], ['3m', 'Last 3 months'], ['year', 'This year'], [picked ? f.p : today().slice(0, 7), 'Choose month…']])}${sel('m', [['total', 'Total spend'], ['mine', 'My share']])}${picked ? `<input type="month" data-f="ins" data-k="p" value="${f.p}" max="${today().slice(0, 7)}" aria-label="Month">` : ''}</div>
   <div class="card"><div class="two"><div><small>Total spent</small><b>${money(total)}</b></div><div><small>Your share</small><b>${money(share)}</b></div><div><small>Expenses</small><b>${list.length}</b></div></div></div>
   <div class="card"><h3>By category</h3>${bars(Object.entries(cat).map(([k, v]) => [(CATS[k] || CATS.general)[0] + ' ' + (CATS[k] || CATS.general)[1], v]).sort((a, b) => b[1] - a[1]))}</div>
   <div class="card"><h3>By month</h3>${months.length ? `<div class="vb">${months.map(k => `<div class="col" title="${money(mon[k])}"><small>${money(mon[k]).replace(/\.00$/, '')}</small><i style="height:${Math.max(3, mon[k] / mx * 100)}%"></i><small>${new Date(k + '-01T00:00:00').toLocaleDateString(undefined, { month: 'short' })}</small></div>`).join('')}</div>` : '<div class="mut">Nothing to show yet.</div>'}</div>
