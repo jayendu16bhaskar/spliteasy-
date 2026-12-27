@@ -354,6 +354,9 @@ const ACT = {
   pickEmoji(el) { gf.emoji = el.dataset.e; $('.sh-b').innerHTML = groupFormHtml(); },
   addPersonInGroup() { const id = quickPerson(); if (id) { gf.members[id] = true; $('.sh-b').innerHTML = groupFormHtml(); } },
   gtab(el) { ui.gtab = el.dataset.t; render(); },
+  insCat(el) { const k = el.dataset.c; ui.ins.open = ui.ins.open === k ? '' : k; ui.ins.all = false; render(); },
+  insSort(el) { ui.ins.sort = el.dataset.s; render(); },
+  insAll() { ui.ins.all = true; render(); },
   newPerson() { openPerson(null); }, editPerson(el) { openPerson(el.dataset.id); }, savePerson, delPerson: deletePerson,
   shareGroup(el) {
     const g = G(el.dataset.id);

@@ -1,7 +1,7 @@
 'use strict';
 /* SplitEasy views: every screen returns an HTML string. */
 
-const ui = { gtab: 'exp', ins: { g: 'all', p: 'all', m: 'total' }, q: '' };
+const ui = { gtab: 'exp', ins: { g: 'all', p: 'all', m: 'total', open: '', sort: 'amt', all: false }, q: '' };
 const COLORS = ['#e8590c', '#1c7ed6', '#7048e8', '#d6336c', '#0ca678', '#f08c00', '#1098ad', '#5c940d'];
 
 function avatar(id, sz) {
@@ -176,6 +176,27 @@ function bars(entries) {
 }
 
 /* ---------- insights ---------- */
+const insAmt = (e, mine) => (mine ? sum(e.owed.filter(o => o.id === me()).map(o => o.amt)) : expTotal(e)) * (e.rate || 1);
+function insRow(e, mine) {
+  const who = e.payers.length === 1 ? pname(e.payers[0].id) + ' paid' : e.payers.length + ' people paid';
+  return `<div class="exp" data-act="viewExp" data-id="${e.id}"><div class="mid"><b>${esc(e.desc)}</b><small>${esc(fmtDate(e.date))} · ${esc(who)}</small></div><div class="amt"><b>${money(insAmt(e, mine))}</b></div></div>`;
+}
+function insCats(list, cat, mine) {
+  const entries = Object.entries(cat).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return '<div class="mut">Nothing to show yet.</div>';
+  const f = ui.ins, mx = entries[0][1] || 1;
+  return entries.map(([k, v]) => {
+    const c = CATS[k] || CATS.general, open = f.open === k;
+    let h = `<div class="bar" data-act="insCat" data-c="${esc(k)}" style="cursor:pointer"><div class="bl"><span>${open ? '▾' : '▸'} ${c[0]} ${esc(c[1])}</span><b>${money(v)}</b></div><div class="bt"><i style="width:${Math.max(2, v / mx * 100)}%"></i></div></div>`;
+    if (!open) return h;
+    const items = list.filter(e => String(e.cat) === k && insAmt(e, mine) > 0).sort((a, b) => f.sort === 'date' ? b.date.localeCompare(a.date) : insAmt(b, mine) - insAmt(a, mine));
+    const shown = f.all ? items : items.slice(0, 15);
+    h += `<div class="tabs sm">${[['amt', 'High to low'], ['date', 'Newest first']].map(([s, l]) => `<button class="${f.sort === s ? 'on' : ''}" data-act="insSort" data-s="${s}">${l}</button>`).join('')}</div>`;
+    h += shown.map(e => insRow(e, mine)).join('');
+    if (items.length > shown.length) h += `<button class="btn sm alt" data-act="insAll">Show all ${items.length}</button>`;
+    return h;
+  }).join('');
+}
 function vInsights() {
   const f = ui.ins; let list = exps().filter(e => !e.pay);
   if (f.g !== 'all') list = list.filter(e => (e.groupId || 'none') === f.g);
@@ -199,7 +220,8 @@ function vInsights() {
   return `<header class="hd"><h1>Insights</h1></header>
   <div class="filters">${sel('g', [['all', 'All groups'], ['none', 'Non-group']].concat(groups().map(g => [g.id, g.emoji + ' ' + g.name])))}${sel('p', [['all', 'All time'], ['month', 'This month'], ['3m', 'Last 3 months'], ['year', 'This year'], [picked ? f.p : today().slice(0, 7), 'Choose month…']])}${sel('m', [['total', 'Total spend'], ['mine', 'My share']])}${picked ? `<input type="month" data-f="ins" data-k="p" value="${f.p}" max="${today().slice(0, 7)}" aria-label="Month">` : ''}</div>
   <div class="card"><div class="two"><div><small>Total spent</small><b>${money(total)}</b></div><div><small>Your share</small><b>${money(share)}</b></div><div><small>Expenses</small><b>${list.length}</b></div></div></div>
-  <div class="card"><h3>By category</h3>${bars(Object.entries(cat).map(([k, v]) => [(CATS[k] || CATS.general)[0] + ' ' + (CATS[k] || CATS.general)[1], v]).sort((a, b) => b[1] - a[1]))}</div>
+  <div class="card"><h3>Top 5 spends</h3>${list.length ? list.slice().sort((a, b) => insAmt(b, mine) - insAmt(a, mine)).filter(e => insAmt(e, mine) > 0).slice(0, 5).map(e => insRow(e, mine)).join('') : '<div class="mut">Nothing to show yet.</div>'}</div>
+  <div class="card"><h3>By category</h3><div class="mut small">Tap a category to see its expenses.</div>${insCats(list, cat, mine)}</div>
   <div class="card"><h3>By month</h3>${months.length ? `<div class="vb">${months.map(k => `<div class="col" title="${money(mon[k])}"><small>${money(mon[k]).replace(/\.00$/, '')}</small><i style="height:${Math.max(3, mon[k] / mx * 100)}%"></i><small>${new Date(k + '-01T00:00:00').toLocaleDateString(undefined, { month: 'short' })}</small></div>`).join('')}</div>` : '<div class="mut">Nothing to show yet.</div>'}</div>
   <div class="card"><h3>Who paid</h3>${bars(Object.entries(paid).map(([k, v]) => [pname(k), v]).sort((a, b) => b[1] - a[1]))}</div>`;
 }
