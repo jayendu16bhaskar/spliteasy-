@@ -22,7 +22,7 @@ const swNum = s => parseFloat(String(s == null ? '' : s).replace(/[^0-9.\-]/g, '
 const swHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 function swCat(c) {
   c = (c || '').toLowerCase();
-  const m = [[/payment|settle/, 'payment'], [/grocer/, 'groceries'], [/liquor|alcohol|\bbar\b|drink/, 'drinks'], [/dining|restaurant|food|meal|coffee|snack|lunch|dinner|breakfast/, 'food'],
+  const m = [[/payment|settle/, 'payment'], [/grocer/, 'groceries'], [/liquor|alcohol|\bbar\b|drink/, 'food'], [/dining|restaurant|food|meal|coffee|snack|lunch|dinner|breakfast/, 'food'],
     [/gas|fuel|petrol|diesel/, 'fuel'], [/taxi|cab|bus|train|metro|parking|transport|car\b|bicycle|auto/, 'transport'], [/hotel|lodging|stay|hostel/, 'stay'], [/plane|flight|travel|trip|vacation/, 'travel'],
     [/rent|mortgage|household|home|furniture|maintenance|cleaning|repair/, 'rent'], [/electric|water|utilit|heat|trash|gas bill/, 'utilities'], [/internet|phone|mobile|tv|broadband/, 'internet'],
     [/movie|music|game|sport|entertain|party|concert|fun/, 'fun'], [/cloth|shop|electronic|supplies|pet/, 'shopping'], [/medic|health|doctor|pharm/, 'health'], [/gift/, 'gifts'], [/subscr|insurance/, 'subs']];

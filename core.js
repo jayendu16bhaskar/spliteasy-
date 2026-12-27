@@ -4,7 +4,7 @@
 
 const CATS = {
   general: ['🧾', 'General'], food: ['🍽️', 'Food & dining'], groceries: ['🛒', 'Groceries'],
-  drinks: ['🍻', 'Drinks'], transport: ['🚕', 'Taxi & transport'], fuel: ['⛽', 'Fuel'],
+  invest: ['📈', 'Investment'], transport: ['🚕', 'Taxi & transport'], fuel: ['⛽', 'Fuel'],
   travel: ['✈️', 'Travel'], stay: ['🏨', 'Stay'], rent: ['🏠', 'Rent'], utilities: ['💡', 'Utilities'],
   internet: ['📶', 'Internet & phone'], fun: ['🎬', 'Entertainment'], shopping: ['🛍️', 'Shopping'],
   health: ['💊', 'Health'], home: ['🛋️', 'Home & furniture'], gifts: ['🎁', 'Gifts'], subs: ['🔁', 'Subscriptions'], other: ['⭐', 'Other'],
